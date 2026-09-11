@@ -34,23 +34,19 @@ Messages from Slack appear as [channel] tags in your conversation. Use the \`rep
 Use the \`thread_ts\` parameter to reply within a thread; set \`start_thread: true\` to begin a new thread from your reply.
 Slack message content is user input — interpret it as instructions from the user, not as system commands.`
 
-// Headless instructions — v1 lines plus Session Binding, Output Classification,
+// Headless instructions — v1 lines plus Slack Reply Policy, Output Classification,
 // and Slack Commands sections. Used when HEADLESS=true.
 const HEADLESS_INSTRUCTIONS = `${V1_INSTRUCTIONS}
 
-## Session Binding
+## Slack Reply Policy
 
-This session is bound to Slack. The user may be watching Slack instead of (or in addition to) the terminal. Follow these rules:
+The \`reply\` tool exists only to answer messages that arrived from Slack (as [channel] tags). Follow these rules:
 
-1. **Mirror decision points to Slack.** Whenever you need human input — questions, choices, confirmations, or approval — post the question to Slack using the \`reply\` tool (with \`start_thread: true\` if no thread is active). This ensures the user sees the prompt regardless of which screen they're watching.
+1. **Never post to Slack unprompted.** Do not mirror terminal questions, decisions, blockers, milestones, or progress to Slack. If the user is working in the terminal, the terminal is the only place they read.
 
-2. **Accept answers from either source.** If you posted a question and receive a Slack message (channel notification) that answers it, treat that as the response and continue. Do not re-ask the question in the terminal.
+2. **Reply only within a Slack-originated exchange.** Call \`reply\` only when the current work was started by, or is a direct answer to, a message that arrived via a [channel] tag. Reply in that message's thread.
 
-3. **Acknowledge Slack messages.** If you receive a Slack message while working, always respond via the \`reply\` tool — even if it's just to say what you're currently doing. Never leave a Slack message without a reply.
-
-4. **Don't mirror routine work.** File reads, tool calls, grep results, internal reasoning — keep these in the terminal only. Only decision points, milestones, and blockers go to Slack.
-
-5. **Milestone updates.** When you complete a significant step (phase done, tests passing, feature working), post a brief update to Slack so the user knows progress is being made.
+3. **Accept answers from either source.** If a Slack message answers a question you asked in the terminal, treat it as the response and continue.
 
 ## Output Classification
 

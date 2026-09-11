@@ -128,21 +128,23 @@ describe('createServer', () => {
     expect(replyTool?.inputSchema?.required).toContain('text')
   })
 
-  it('non-headless instructions do NOT contain Session Binding section', () => {
+  it('non-headless instructions do NOT contain Slack Reply Policy section', () => {
     const server = createServer({ ...TEST_CONFIG, headless: false })
     const instructions = (server as unknown as { _instructions?: string })._instructions
     if (instructions === undefined)
       throw new Error('SDK internals changed — _instructions no longer exists')
-    expect(instructions).not.toContain('Session Binding')
+    expect(instructions).not.toContain('Slack Reply Policy')
     expect(instructions).toContain('Claude Code Channel protocol')
   })
 
-  it('headless instructions contain Session Binding section', () => {
+  it('headless instructions contain Slack Reply Policy section', () => {
     const server = createServer({ ...TEST_CONFIG, headless: true })
     const instructions = (server as unknown as { _instructions?: string })._instructions
     if (instructions === undefined)
       throw new Error('SDK internals changed — _instructions no longer exists')
-    expect(instructions).toContain('Session Binding')
+    expect(instructions).toContain('Slack Reply Policy')
+    expect(instructions).toContain('Never post to Slack unprompted')
+    expect(instructions).not.toContain('Session Binding')
     expect(instructions).toContain('Output Classification')
     expect(instructions).toContain('Slack Commands')
   })
